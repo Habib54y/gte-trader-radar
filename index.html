@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GTE Trader Radar — Unofficial Wallet Activity on Hyperliquid + ATLAS</title>
+<meta name="description" content="Unofficial wallet checker: real public activity on Hyperliquid and LayerZero ATLAS, the venues GTE routes to. Not GTE-only stats, no login, no wallet connect. Built by @Novelp99.">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23c8f542' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%23c8f542'/%3E%3Cpath d='M50 50 L86 22' stroke='%23c8f542' stroke-width='7'/%3E%3C/svg%3E">
+<meta property="og:title" content="GTE Trader Radar — Unofficial">
+<meta property="og:description" content="Check any wallet's real public trading activity on Hyperliquid + ATLAS, the venues GTE routes to. Honest stats, no fake points.">
+<style>
+:root{
+  --bg:#08090a; --panel:#101214; --panel2:#15181b; --line:#23272c; --line2:#2e343b;
+  --text:#f4f6f2; --muted:#9aa3ab; --dim:#6b747d;
+  --lime:#c8f542; --lime2:#9fd41f; --teal:#4fe3c1; --orange:#ff8a3d; --red:#ff6b5e;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(720px 380px at 85% -5%,rgba(200,245,66,.13),transparent 65%),
+    radial-gradient(620px 340px at -10% 22%,rgba(79,227,193,.07),transparent 65%),
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 16px 56px}
+a{color:var(--lime);text-decoration:none}
+a:hover{text-decoration:underline}
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.radar{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--lime);border-radius:50%;position:relative;background:radial-gradient(circle,rgba(200,245,66,.18) 0 18%,transparent 19%)}
+.radar::before{content:"";position:absolute;inset:8px;border:1px solid rgba(200,245,66,.5);border-radius:50%}
+.radar::after{content:"";position:absolute;left:50%;top:50%;width:48%;height:1.5px;background:var(--lime);transform-origin:left center;transform:rotate(-38deg)}
+.logo b{display:block;font-size:17px;letter-spacing:.14em;font-weight:850;white-space:nowrap}
+.logo b span{color:var(--lime)}
+.logo small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--muted);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.nav a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text);border:1px solid var(--line2);padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.02)}
+.nav a:hover{border-color:var(--lime);color:var(--lime);text-decoration:none}
+.nav a.hot{background:var(--lime);color:#101402;border-color:var(--lime);font-weight:700}
+/* hero */
+.hero{padding:38px 0 8px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--lime);display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--lime)}
+h1{font-size:clamp(38px,8.5vw,72px);line-height:.98;letter-spacing:-.025em;font-weight:900;margin:14px 0 14px}
+h1 .out{color:transparent;-webkit-text-stroke:1.5px var(--lime)}
+h1 .lm{color:var(--lime)}
+.sub{color:var(--muted);font-size:16.5px;max-width:680px}
+.sub b{color:var(--text)}
+.venues{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.venue-chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;padding:8px 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dot.t{background:var(--teal);box-shadow:0 0 10px var(--teal)} .dot.o{background:var(--orange);box-shadow:0 0 10px var(--orange)} .dot.l{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+/* honesty */
+.honest{margin:22px 0;border:1px solid rgba(200,245,66,.45);background:linear-gradient(180deg,rgba(200,245,66,.08),rgba(200,245,66,.025));border-radius:14px;padding:18px}
+.honest h2{font-size:15px;letter-spacing:.1em;font-family:var(--mono);color:var(--lime);margin-bottom:9px}
+.honest p{color:#d7dcd2;font-size:14.5px}
+.honest p+p{margin-top:8px}
+.honest b{color:#fff}
+.honest ul{margin:10px 0 0 18px;color:#c4cbc0;font-size:13.5px}
+.honest li{margin:4px 0}
+/* scan box */
+.scan{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.scan label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);display:block;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#addr{flex:1 1 280px;min-width:0;background:#0a0c0d;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-family:var(--mono);font-size:15px;padding:15px 14px;outline:none}
+#addr:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,245,66,.15)}
+#addr::placeholder{color:var(--dim)}
+button{font-family:var(--sans);cursor:pointer;border-radius:10px;font-weight:800;font-size:15px;padding:15px 20px;border:1px solid var(--line2);background:var(--panel2);color:var(--text)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--lime);border-color:var(--lime);color:#101402;letter-spacing:.02em}
+.primary:hover{background:#d6ff5e}
+.ghost:hover{border-color:var(--lime);color:var(--lime)}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+.hint b{color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0c0e0f;font-size:13px;color:var(--muted)}
+.step i{display:block;font-style:normal;font-family:var(--mono);color:var(--lime);font-size:11px;letter-spacing:.18em;margin-bottom:5px}
+.step b{color:var(--text)}
+.err{display:none;margin-top:12px;border:1px solid rgba(255,107,94,.5);background:rgba(255,107,94,.08);color:#ffc4bc;padding:12px 14px;border-radius:10px;font-size:14px}
+.loading{display:none;margin-top:16px}
+.load-row{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;color:var(--muted);padding:7px 0;border-top:1px dashed var(--line)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--lime);animation:sp .7s linear infinite;flex:0 0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load-row.done .spin{animation:none;border-color:var(--lime);background:var(--lime)}
+.load-row.fail .spin{animation:none;border-color:var(--red);background:var(--red)}
+.load-row .st{margin-left:auto;text-align:right;color:var(--dim)}
+/* results */
+#results{display:none;margin-top:26px}
+.rhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.rhead .who{font-family:var(--mono);font-size:13px;color:var(--muted);word-break:break-all}
+.rhead .who b{color:var(--text);font-size:15px}
+.elapsed{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.warn{border:1px solid rgba(255,138,61,.5);background:rgba(255,138,61,.08);color:#ffd9bd;padding:12px 14px;border-radius:10px;font-size:13.5px;margin-bottom:14px}
+.warn b{color:var(--orange)}
+.scorecard{display:grid;grid-template-columns:280px 1fr;gap:0;background:linear-gradient(135deg,#14171a,#0d0f10 60%);border:1px solid var(--line2);border-radius:18px;overflow:hidden}
+.dialbox{padding:24px 18px;text-align:center;border-right:1px solid var(--line);background:radial-gradient(240px 200px at 50% 38%,rgba(200,245,66,.12),transparent 70%)}
+.dial{position:relative;width:190px;height:190px;margin:0 auto}
+.dial svg{transform:rotate(-90deg)}
+.dial .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .num b{font-size:58px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.dial .num span{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:4px}
+.tier{display:inline-block;margin-top:14px;background:var(--lime);color:#101402;font-weight:850;font-size:13px;letter-spacing:.08em;padding:7px 14px;border-radius:999px;text-transform:uppercase}
+.dialbox p{font-size:11.5px;color:var(--dim);margin-top:10px}
+.breakdown{padding:22px}
+.breakdown h3,.card h3{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted);margin-bottom:16px}
+.brow{display:grid;grid-template-columns:100px 1fr 74px;gap:12px;align-items:center;margin:11px 0;font-size:13px}
+.brow .lab{color:var(--muted)}
+.brow .val{font-family:var(--mono);font-size:12px;text-align:right;color:var(--text);white-space:nowrap}
+.bar{height:8px;background:#1c2024;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px;transition:width .8s ease}
+.formula{font-size:12px;color:var(--dim);margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.stat:hover{border-color:var(--line2)}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.stat .v{font-size:clamp(20px,3.4vw,27px);font-weight:850;letter-spacing:-.02em;margin:6px 0 2px;word-break:break-word}
+.stat .d{font-size:12px;color:var(--dim);line-height:1.45}
+.stat.big{border-color:rgba(200,245,66,.4);background:linear-gradient(180deg,rgba(200,245,66,.07),var(--panel))}
+.stat.big .v{color:var(--lime)}
+.pos{color:var(--teal)!important}.neg{color:var(--red)!important}
+h2.sec{font-size:21px;font-weight:850;letter-spacing:-.01em;margin:30px 0 4px;display:flex;align-items:center;gap:12px}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.secsub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.card.hl{border-top:3px solid var(--teal)} .card.at{border-top:3px solid var(--orange)}
+.vtitle{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.vtitle b{font-size:18px;letter-spacing:.02em}
+.badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);margin-left:auto;white-space:nowrap}
+.badge.ok{color:var(--lime);border-color:rgba(200,245,66,.5)}
+.badge.no{color:var(--orange);border-color:rgba(255,138,61,.5)}
+.badge.bad{color:var(--red);border-color:rgba(255,107,94,.5)}
+.vsub{font-size:12.5px;color:var(--dim);margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8.5px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kv span{color:var(--muted)} .kv b{font-family:var(--mono);font-weight:600;font-size:13px;text-align:right;word-break:break-word}
+.empty{color:var(--muted);font-size:14px;padding:10px 0 4px}
+.mrow{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mrow .rk{font-family:var(--mono);color:var(--dim);font-size:12px}
+.mrow .mk b{font-size:14.5px}
+.mrow .mk small{display:block;color:var(--dim);font-size:11.5px;font-family:var(--mono)}
+.mrow .mv{font-family:var(--mono);font-size:13px;text-align:right}
+.mrow .mv small{display:block;color:var(--dim);font-size:11px}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.12em;padding:2px 6px;border-radius:4px;vertical-align:2px;margin-left:6px}
+.tag.hl{background:rgba(79,227,193,.14);color:var(--teal)} .tag.at{background:rgba(255,138,61,.14);color:var(--orange)}
+.months{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+.mo{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;height:100%;justify-content:flex-end}
+.mo i{display:block;width:100%;max-width:34px;background:linear-gradient(180deg,var(--lime),rgba(200,245,66,.25));border-radius:5px 5px 2px 2px;min-height:3px}
+.mo span{font-family:var(--mono);font-size:9px;color:var(--dim);white-space:nowrap;transform:rotate(-38deg);transform-origin:top left;margin-left:8px}
+.mo b{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:600}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.share button,.share a.btn{flex:1 1 180px;text-align:center}
+a.btn{display:inline-block;cursor:pointer;border-radius:10px;font-weight:800;font-size:15px;padding:15px 20px;border:1px solid var(--line2);background:var(--panel2);color:var(--text)}
+a.btn:hover{border-color:var(--lime);color:var(--lime);text-decoration:none}
+.method{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.method h2{font-size:18px;margin-bottom:12px}
+.method p,.method li{color:var(--muted);font-size:13.5px}
+.method ul{margin:8px 0 8px 18px}.method li{margin:5px 0}
+.method b{color:var(--text)} .method code{font-family:var(--mono);font-size:12px;color:var(--lime);background:#0a0c0d;padding:1px 5px;border-radius:4px;word-break:break-all}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+footer .b b{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--lime);color:#101402;font-weight:800;font-size:14px;padding:12px 18px;border-radius:999px;z-index:50;transition:transform .25s ease;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:820px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  .scorecard{grid-template-columns:1fr}
+  .dialbox{border-right:0;border-bottom:1px solid var(--line)}
+  .steps{grid-template-columns:1fr}
+  .nav a.hideS{display:none}
+  .hero{padding-top:28px}
+}
+@media(max-width:560px){.nav a.hideM{display:none}.logo b{font-size:14.5px;letter-spacing:.09em}.logo small{font-size:8.5px;letter-spacing:.16em}}
+@media(max-width:400px){.grid{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:13px}.brow{grid-template-columns:86px 1fr 72px;gap:8px}}
+
+/* tap to enter */
+#splash{position:fixed;inset:0;z-index:100;background:#08090a;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+#splash::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(560px 380px at 50% 32%,rgba(200,245,66,.18),transparent 68%),
+  linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:auto,44px 44px,44px 44px}
+#splash.gone{display:none}
+.splash-in{position:relative;text-align:center;max-width:480px;width:100%}
+.splash-radar{width:128px;height:128px;margin:0 auto 26px;border:2px solid var(--lime);border-radius:50%;position:relative;background:radial-gradient(circle,rgba(200,245,66,.22) 0 10%,transparent 11%);box-shadow:0 0 60px rgba(200,245,66,.25)}
+.splash-radar::before{content:"";position:absolute;inset:24px;border:1px solid rgba(200,245,66,.55);border-radius:50%}
+.splash-radar::after{content:"";position:absolute;inset:46px;border:1px solid rgba(200,245,66,.35);border-radius:50%}
+.splash-radar i{position:absolute;left:50%;top:50%;width:50%;height:2px;background:linear-gradient(90deg,var(--lime),transparent);transform-origin:left center;animation:sweep 3.2s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.splash-in .k{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--lime)}
+.splash-in h2{font-size:clamp(36px,10vw,56px);line-height:.98;font-weight:900;letter-spacing:-.025em;margin:14px 0 12px}
+.splash-in h2 span{color:var(--lime)}
+.splash-in p{color:var(--muted);font-size:14.5px;max-width:400px;margin:0 auto 28px}
+.splash-in p b{color:var(--text)}
+#enterBtn{background:var(--lime);border:1px solid var(--lime);color:#101402;font-size:17px;font-weight:900;letter-spacing:.14em;padding:18px 44px;border-radius:999px;box-shadow:0 0 44px rgba(200,245,66,.35)}
+#enterBtn:hover{background:#d6ff5e}
+.builtby{margin-top:16px;font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--muted)}
+.builtby a{color:var(--lime);font-weight:700}
+#muteBtn{position:fixed;right:14px;bottom:14px;z-index:60;display:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;padding:10px 14px;border-radius:999px;background:rgba(16,18,20,.92);border:1px solid var(--line2);color:var(--text)}
+#muteBtn:hover{border-color:var(--lime);color:var(--lime)}
+
+/* Novelp99 full-body character + frame-by-frame limb dance (adapted from Base Orbit 3D) */
+.hero-grid{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:center}
+.stage{position:relative;text-align:center;border:1px solid var(--line2);border-radius:20px;padding:34px 8px 40px;overflow:hidden;
+ background:radial-gradient(ellipse 78% 42% at 50% 92%,rgba(200,245,66,.28),transparent 70%),radial-gradient(circle at 50% 34%,rgba(79,227,193,.14),rgba(10,12,13,.92) 70%)}
+.stage::before{content:"NOVELP99 LIVE";position:absolute;top:13px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.38em;color:var(--lime);white-space:nowrap}
+.stage::after{content:"";position:absolute;left:10%;right:10%;bottom:26px;height:56px;border-radius:50%;pointer-events:none;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 10px,rgba(200,245,66,.4) 11px 12px,transparent 13px 22px);transform:rotateX(62deg)}
+.novel-char{position:relative;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+.stage .novel-char{height:348px;aspect-ratio:585/816;max-width:100%}
+.stage .novel-char .nc-base{width:42%;margin:0 auto}
+#splash .novel-char{height:clamp(210px,31dvh,310px);aspect-ratio:428/1200;cursor:default}
+.novel-char img{width:100%;height:100%;object-fit:contain;display:block;position:relative;z-index:2;
+ filter:drop-shadow(0 0 16px rgba(200,245,66,.55)) drop-shadow(0 16px 20px rgba(0,0,0,.55));
+ animation:ncFloat 3.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes ncFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.nc-floor{position:absolute;left:-24%;right:-24%;bottom:-4px;height:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,245,66,.6),transparent 70%);filter:blur(3px);z-index:1}
+.nc-spot{position:absolute;inset:-16% -70% -2%;z-index:0;opacity:0;transition:opacity .4s;pointer-events:none;
+ background:conic-gradient(from 180deg at 50% 0%,transparent 42%,rgba(220,255,170,.5) 50%,transparent 58%);filter:blur(6px)}
+.novel-char.dancing .nc-spot{opacity:1}
+.nc-tap{position:absolute;z-index:3;left:50%;bottom:-32px;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;
+ color:#101402;background:var(--lime);padding:5px 12px;border-radius:999px}
+.novel-char .nc-dance{position:absolute;animation:none;margin:0;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;z-index:3;pointer-events:none;
+ filter:drop-shadow(0 0 18px rgba(200,245,66,.7)) drop-shadow(0 16px 18px rgba(0,0,0,.55));
+ transition:opacity .16s ease,transform .38s cubic-bezier(.16,1.25,.3,1)}
+.novel-char.dancing .nc-dance{opacity:1}
+.novel-char.dancing .nc-base{opacity:0}
+.novel-char .nc-base{transition:opacity .16s}
+#splash{overflow-y:auto}
+.splash-in p{margin-bottom:20px}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr}.stage{max-width:340px;margin:6px auto 0;width:100%}.stage .novel-char{height:318px}}
+@media(prefers-reduced-motion:reduce){.novel-char img{animation:none}#djLights{display:none}.splash-radar i{animation:none}}
+/* DJ corner lights: coloured beams sweep, page never shakes, text stays readable */
+#djLights{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+#djLights i{position:absolute;width:44vmax;height:44vmax;opacity:.32;filter:blur(7px);clip-path:polygon(50% 50%,39% 0,61% 0);transform-origin:50% 50%}
+#djLights i:nth-child(1){top:-22vmax;left:-22vmax;background:linear-gradient(0deg,rgba(200,245,66,.85),transparent 72%);animation:beamA 5.2s ease-in-out infinite alternate}
+#djLights i:nth-child(2){top:-22vmax;right:-22vmax;background:linear-gradient(0deg,rgba(255,47,196,.8),transparent 72%);animation:beamB 6.1s ease-in-out infinite alternate}
+#djLights i:nth-child(3){bottom:-22vmax;left:-22vmax;background:linear-gradient(0deg,rgba(79,227,193,.8),transparent 72%);animation:beamC 5.7s ease-in-out infinite alternate}
+#djLights i:nth-child(4){bottom:-22vmax;right:-22vmax;background:linear-gradient(0deg,rgba(255,138,61,.85),transparent 72%);animation:beamD 6.6s ease-in-out infinite alternate}
+#djLights b{position:absolute;width:15px;height:15px;border-radius:50%;animation:djBlink 1.875s ease-in-out infinite}
+#djLights b:nth-child(5){top:9px;left:9px;background:#c8f542;box-shadow:0 0 30px 12px rgba(200,245,66,.7)}
+#djLights b:nth-child(6){top:9px;right:9px;background:#ff2fc4;box-shadow:0 0 30px 12px rgba(255,47,196,.65);animation-delay:.47s}
+#djLights b:nth-child(7){bottom:9px;left:9px;background:#4fe3c1;box-shadow:0 0 30px 12px rgba(79,227,193,.65);animation-delay:.94s}
+#djLights b:nth-child(8){bottom:9px;right:9px;background:#ff8a3d;box-shadow:0 0 30px 12px rgba(255,138,61,.65);animation-delay:1.4s}
+@keyframes beamA{from{transform:rotate(112deg);opacity:.30}50%{opacity:.55}to{transform:rotate(158deg);opacity:.22}}
+@keyframes beamB{from{transform:rotate(-158deg);opacity:.32}50%{opacity:.55}to{transform:rotate(-112deg);opacity:.18}}
+@keyframes beamC{from{transform:rotate(22deg);opacity:.16}50%{opacity:.34}to{transform:rotate(68deg);opacity:.20}}
+@keyframes beamD{from{transform:rotate(-68deg);opacity:.20}50%{opacity:.34}to{transform:rotate(-22deg);opacity:.16}}
+@keyframes djBlink{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.15)}}
+</style>
+</head>
+<body>
+<div id="djLights" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+
+<div id="splash" role="dialog" aria-label="Enter GTE Trader Radar">
+  <div class="splash-in">
+    <div class="novel-char"><div class="nc-spot"></div><img class="nc-base" src="novelp99-character.png" alt="Novelp99" width="428" height="1200"><div class="nc-floor"></div></div>
+    <div class="k">UNOFFICIAL · HYPERLIQUID + ATLAS</div>
+    <h2>GTE TRADER<br><span>RADAR</span></h2>
+    <p>Real public wallet activity on the venues <b>GTE</b> routes to. Honest stats — <b>not GTE-only, no fake points.</b></p>
+    <button id="enterBtn" type="button">TAP TO ENTER</button>
+    <div class="builtby">Built by <a href="https://x.com/Novelp99" target="_blank" rel="noopener">@Novelp99</a></div>
+  </div>
+</div>
+<button id="muteBtn" type="button" aria-label="Mute music">♪ SOUND ON</button>
+<audio id="song" src="we-own-the-night.mp3" loop preload="auto"></audio>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <div class="radar" aria-hidden="true"></div>
+    <div><b>GTE <span>TRADER RADAR</span></b><small>UNOFFICIAL · WALLET ACTIVITY</small></div>
+  </div>
+  <nav class="nav">
+    <a class="hideS" href="#method">METHOD</a>
+    <a class="hideM" href="https://x.com/GTE_XYZ" target="_blank" rel="noopener">@GTE_XYZ</a>
+    <a class="hot" href="https://app.gte.xyz" target="_blank" rel="noopener">OPEN GTE ↗</a>
+  </nav>
+</header>
+
+<section class="hero">
+<div class="hero-grid"><div>
+  <div class="kicker">HYPERLIQUID + LAYERZERO ATLAS · LIVE PUBLIC DATA</div>
+  <h1>Your trading<br><span class="out">footprint,</span><br><span class="lm">on the radar.</span></h1>
+  <p class="sub">GTE is an AI trading app that routes orders to <b>Hyperliquid</b> and <b>LayerZero ATLAS</b>. Paste a wallet address and see that wallet's real public activity on those venues — volume, spot &amp; perp trades, deposits, withdrawals, active days, fees and PnL. No login. No wallet connect. No fake points.</p>
+  <div class="venues">
+    <span class="venue-chip"><span class="dot t"></span>HYPERLIQUID · PUBLIC API</span>
+    <span class="venue-chip"><span class="dot o"></span>ATLAS · PUBLIC API</span>
+    <span class="venue-chip"><span class="dot l"></span>READ-ONLY · ADDRESS ONLY</span>
+  </div>
+</div>
+<div class="stage">
+  <div class="novel-char" role="button" tabindex="0" aria-label="Novelp99 character — tap to dance">
+    <div class="nc-spot"></div>
+    <img class="nc-base" src="novelp99-character.png" alt="Novelp99" width="428" height="1200">
+    <img class="nc-dance" alt="" aria-hidden="true">
+    <div class="nc-floor"></div><span class="nc-tap">TAP ME TO DANCE</span>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="honest" aria-label="What this site can and cannot show">
+  <h2>⚠ READ THIS FIRST — WHAT THESE NUMBERS ARE</h2>
+  <p><b>This is an unofficial, community-built checker. It is not made by GTE, and the numbers are not GTE-only stats.</b> GTE has no public per-user API, and neither venue publicly says which app sent a trade — ATLAS builder IDs are anonymous, and Hyperliquid fills can show a builder fee without naming the builder. GTE's Twitter / Google (Privy) login also can't be used by a third-party site like this one.</p>
+  <ul>
+    <li>The check is <b>by wallet address</b> — copy your GTE / Privy embedded wallet address from your GTE profile, or use any wallet.</li>
+    <li>Stats are that wallet's <b>real activity on the venues GTE routes to</b> (Hyperliquid + ATLAS).</li>
+    <li>Trades made <b>through other apps</b> on those venues are included. GTE-only activity <b>cannot be separated publicly</b>.</li>
+    <li>The Activity Score is this site's own formula — <b>not GTE points, not an airdrop score</b>, and not a promise of anything.</li>
+  </ul>
+</section>
+
+<section class="scan">
+  <label for="addr">WALLET ADDRESS</label>
+  <div class="row">
+    <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…  (42 characters)">
+    <button class="primary" id="scanBtn">Scan wallet</button>
+    <button class="ghost" id="demoBtn" type="button">Demo</button>
+  </div>
+  <p class="hint">Demo loads a <b>real active ATLAS wallet</b> (public address) so you can see a full report. We never ask for a seed phrase or private key — <b>never share those with any site.</b></p>
+  <div class="steps">
+    <div class="step"><i>STEP 1</i>Open <b><a href="https://app.gte.xyz" target="_blank" rel="noopener">app.gte.xyz</a></b> and log in the way you normally do.</div>
+    <div class="step"><i>STEP 2</i>Open your <b>GTE profile</b> and copy your <b>embedded wallet address</b> (it starts with 0x).</div>
+    <div class="step"><i>STEP 3</i>Paste it here and tap <b>Scan wallet</b>. Any other wallet works too.</div>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="loading" id="loading">
+    <div class="load-row" id="load-hl"><span class="spin"></span><span>HYPERLIQUID</span><span class="st">waiting…</span></div>
+    <div class="load-row" id="load-atlas"><span class="spin"></span><span>ATLAS</span><span class="st">waiting…</span></div>
+  </div>
+</section>
+
+<main id="results"></main>
+
+<section class="method" id="method">
+  <h2>Method &amp; limits — exactly how every number is made</h2>
+  <p>All data is fetched live in your browser from the venues' public APIs. This site has no backend, no account, and stores nothing.</p>
+  <ul>
+    <li><b>Hyperliquid</b> — <code>POST api.hyperliquid.xyz/info</code>: <code>userFillsByTime</code> (paginated oldest-first, <b>capped at the earliest 12,000 fills</b>), <code>userNonFundingLedgerUpdates</code> (deposits, withdrawals and other ledger rows, capped at 10,000), plus current perp/spot state. Spot fills are coins starting with <code>@</code> or containing <code>/</code>; everything else (including <code>xyz:</code> HIP-3 markets) counts as perp. Funding payments are not included.</li>
+    <li><b>ATLAS (LayerZero)</b> — <code>POST api.atlas.layerzero.network/account/rpc</code>: <code>atlas.getFills</code>, <code>getTransfers</code>, <code>getWithdrawals</code>, <code>getTransactions</code>, <code>getBalances</code>, with market names from <code>atlas.getSymbols</code>. Pages are newest-first, 500 rows each, <b>capped at 10 pages / 5,000 rows per list</b>. A wallet with no ATLAS account is shown as “No ATLAS account”, not as zero history.</li>
+    <li><b>If a cap is hit, the report says so</b> and the numbers cover only the scanned window — very active wallets can have more history than one scan shows.</li>
+    <li><b>Total transactions</b> = Hyperliquid fills + Hyperliquid ledger rows + ATLAS transactions. Venues count things differently, so this is a defined total, not a blockchain transaction count.</li>
+    <li><b>Volume</b> = USD notional per fill (price × size × multiplier). <b>Deposits $</b> = Hyperliquid USDC deposits + ATLAS USDT transfers in; <b>withdrawals $</b> = Hyperliquid USDC withdrawals + ATLAS stablecoin withdrawals. Non-stablecoin ATLAS transfers are counted but kept out of the $ total, and ATLAS transfers-out are not added on top of withdrawals (that could double-count).</li>
+    <li><b>Realized PnL</b> is as reported by the venues (Hyperliquid <code>closedPnl</code> + ATLAS <code>realizedPnl</code>). It excludes funding and unrealized PnL, and spot closed PnL can reflect airdropped or transferred tokens — it is <b>not total profit</b>. Fees are the venues' reported fill fees in stablecoins; builder fees are shown separately and never attributed to any app.</li>
+    <li><b>First seen</b> is the earliest public activity in the scanned data — <b>not a GTE signup date</b>. Active days are distinct UTC days with a fill, ledger row, transfer or transaction in the scanned data.</li>
+    <li><b>Activity Score (0–100, this site's own formula):</b> Volume 30 (log-scaled, full at $1M) + Trades 25 (log-scaled, full at 5,000 fills) + Active days 20 (log-scaled, full at 180) + Wallet age 15 (full at 730 days since first seen) + Market diversity 10 (full at 25 markets). Unofficial — not GTE points, not an airdrop score.</li>
+    <li><b>Errors are shown as unavailable, never as zero.</b> If one venue fails, the report is labelled partial and uses only the venue that answered.</li>
+  </ul>
+</section>
+
+<footer>
+  <div class="b">Built by <b><a href="https://x.com/Novelp99" target="_blank" rel="noopener">@Novelp99</a></b> · Unofficial community tool<br>Not affiliated with GTE, Hyperliquid or LayerZero.</div>
+  <div>Official GTE: <a class="hideM" href="https://x.com/GTE_XYZ" target="_blank" rel="noopener">@GTE_XYZ</a> · <a href="https://app.gte.xyz" target="_blank" rel="noopener">app.gte.xyz</a><br>Real public data only. Never share your seed phrase.</div>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*CORE_START*/
+'use strict';
+const HL_API='https://api.hyperliquid.xyz/info';
+const ATLAS_API='https://api.atlas.layerzero.network';
+const HL_FILL_CAP=12000, HL_LEDGER_CAP=10000, ATLAS_MAX_PAGES=10, ATLAS_PAGE=500;
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function fetchJSON(url,body,timeoutMs){
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),timeoutMs||20000);
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const hlPost=body=>fetchJSON(HL_API,body,20000);
+
+async function atlasRpc(path,method,params){
+  for(let attempt=0;;attempt++){
+    const j=await fetchJSON(ATLAS_API+path,{jsonrpc:'2.0',id:1,method:method,params:params||{}},20000);
+    if(j&&j.error){
+      if(j.error.code===-20003&&attempt===0){ await sleep(700); continue; } // transient: retry once
+      const e=new Error(j.error.message||('ATLAS error '+j.error.code)); e.code=j.error.code; throw e;
+    }
+    return j?j.result:null;
+  }
+}
+
+/* ---------- Hyperliquid ---------- */
+async function fetchHyperliquid(addr,progress){
+  const say=m=>{ if(progress) progress('hl',m); };
+  say('fetching fills…');
+  // Fills: oldest-first pages of up to 2000, continue from last time+1, cap disclosed.
+  const fillsP=(async()=>{
+    const seen=new Set(), fills=[]; let start=0, capped=false;
+    for(let page=0;page<20;page++){
+      const rows=await hlPost({type:'userFillsByTime',user:addr,startTime:start,endTime:Date.now()+86400000});
+      if(!Array.isArray(rows)||!rows.length) break;
+      for(const f of rows){
+        const key=f.tid?('t'+f.tid):('c'+f.time+'|'+f.coin+'|'+f.px+'|'+f.sz+'|'+f.oid);
+        if(!seen.has(key)){ seen.add(key); fills.push(f); }
+      }
+      say(fills.length.toLocaleString('en-US')+' fills…');
+      if(rows.length<2000) break;
+      if(fills.length>=HL_FILL_CAP){ capped=true; break; }
+      const next=rows[rows.length-1].time+1;
+      if(next<=start) break;
+      start=next;
+    }
+    if(fills.length>HL_FILL_CAP){ fills.length=HL_FILL_CAP; capped=true; }
+    return {fills:fills,capped:capped};
+  })();
+  const ledgerP=(async()=>{
+    const rowsAll=[]; let start=0, capped=false;
+    for(let page=0;page<12;page++){
+      const rows=await hlPost({type:'userNonFundingLedgerUpdates',user:addr,startTime:start});
+      if(!Array.isArray(rows)||!rows.length) break;
+      rowsAll.push.apply(rowsAll,rows);
+      if(rows.length<2000) break;
+      if(rowsAll.length>=HL_LEDGER_CAP){ capped=true; break; }
+      const next=rows[rows.length-1].time+1;
+      if(next<=start) break;
+      start=next;
+    }
+    return {rows:rowsAll.slice(0,HL_LEDGER_CAP),capped:capped};
+  })();
+  const stateP=hlPost({type:'clearinghouseState',user:addr}).catch(()=>null);
+  const spotP=hlPost({type:'spotClearinghouseState',user:addr}).catch(()=>null);
+
+  const fillsRes=await fillsP; // essential: throws -> venue unavailable
+  let ledger=null, ledgerCapped=false, ledgerError=null;
+  try{ const l=await ledgerP; ledger=l.rows; ledgerCapped=l.capped; }
+  catch(e){ ledgerError=String(e&&e.message||e); }
+  const state=await stateP, spotState=await spotP;
+  say('done');
+  return {status:'ok',fills:fillsRes.fills,fillsCapped:fillsRes.capped,ledger:ledger,ledgerCapped:ledgerCapped,ledgerError:ledgerError,state:state,spotState:spotState};
+}
+
+function hlStats(hl){
+  const s={status:hl.status,trades:0,spotTrades:0,perpTrades:0,spotVol:0,perpVol:0,fees:0,nonStableFeeFills:0,
+    builderFee:0,builderFills:0,pnl:0,markets:new Map(),times:[],fills:[],deposits:null,withdrawals:null,
+    ledgerCount:null,otherLedger:0,caps:[],balances:null,positions:0,positionNotional:0,perpValue:null,withdrawable:null,spotBalances:[]};
+  if(hl.status!=='ok') return s;
+  if(hl.fillsCapped) s.caps.push('Hyperliquid fills capped at the earliest '+HL_FILL_CAP.toLocaleString('en-US')+' — later fills may be missing.');
+  if(hl.ledgerCapped) s.caps.push('Hyperliquid ledger capped at '+HL_LEDGER_CAP.toLocaleString('en-US')+' rows.');
+  for(const f of hl.fills){
+    const coin=String(f.coin||'?');
+    const spot=coin.charAt(0)==='@'||coin.indexOf('/')>=0;
+    const notional=Math.abs(num(f.px)*num(f.sz));
+    s.trades++; if(spot){s.spotTrades++;s.spotVol+=notional;}else{s.perpTrades++;s.perpVol+=notional;}
+    if(!f.feeToken||f.feeToken==='USDC') s.fees+=num(f.fee); else if(num(f.fee)) s.nonStableFeeFills++;
+    if(num(f.builderFee)){ s.builderFee+=num(f.builderFee); s.builderFills++; }
+    s.pnl+=num(f.closedPnl);
+    if(f.time) s.times.push(f.time);
+    const name=spot&&coin.charAt(0)==='@'?('Spot '+coin):coin;
+    const m=s.markets.get(name)||{name:name,venue:'HL',kind:spot?'spot':'perp',vol:0,trades:0};
+    m.vol+=notional; m.trades++; s.markets.set(name,m);
+    s.fills.push({time:f.time||0,venue:'HL',market:name,kind:spot?'spot':'perp',side:f.side==='B'?'buy':(f.side==='A'?'sell':''),dir:f.dir||'',notional:notional,px:num(f.px),sz:num(f.sz)});
+  }
+  if(Array.isArray(hl.ledger)){
+    s.ledgerCount=hl.ledger.length;
+    s.deposits={count:0,usd:0}; s.withdrawals={count:0,usd:0};
+    for(const r of hl.ledger){
+      if(r.time) s.times.push(r.time);
+      const d=r.delta||{};
+      if(d.type==='deposit'){ s.deposits.count++; s.deposits.usd+=num(d.usdc); }
+      else if(d.type==='withdraw'){ s.withdrawals.count++; s.withdrawals.usd+=num(d.usdc); }
+      else s.otherLedger++;
+    }
+  }
+  if(hl.state&&hl.state.marginSummary){
+    s.perpValue=num(hl.state.marginSummary.accountValue);
+    s.withdrawable=num(hl.state.withdrawable);
+    const pos=Array.isArray(hl.state.assetPositions)?hl.state.assetPositions:[];
+    s.positions=pos.length;
+    s.positionNotional=pos.reduce((a,p)=>a+Math.abs(num(p&&p.position&&p.position.positionValue)),0);
+  }
+  if(hl.spotState&&Array.isArray(hl.spotState.balances)){
+    s.spotBalances=hl.spotState.balances.filter(b=>num(b.total)>0)
+      .map(b=>({coin:String(b.coin),total:num(b.total)}))
+      .sort((a,b)=>(b.coin==='USDC'?1:0)-(a.coin==='USDC'?1:0)||b.total-a.total).slice(0,6);
+  }
+  s.volume=s.spotVol+s.perpVol;
+  return s;
+}
+
+/* ---------- ATLAS ---------- */
+async function atlasPaged(method,addr){
+  const rows=[]; let cursor=null, capped=false;
+  for(let page=0;page<ATLAS_MAX_PAGES;page++){
+    const params={accountAddress:addr,limit:ATLAS_PAGE};
+    if(cursor) params.cursor=cursor;
+    const res=await atlasRpc('/account/rpc',method,params);
+    const pageRows=Array.isArray(res)?res:((res&&(res.rows||res.applied))||[]);
+    rows.push.apply(rows,pageRows);
+    cursor=res&&!Array.isArray(res)?res.nextCursor:null;
+    if(!cursor||!pageRows.length) break;
+    if(page===ATLAS_MAX_PAGES-1) capped=true;
+  }
+  return {rows:rows,capped:capped};
+}
+
+async function fetchAtlas(addr,progress){
+  const say=m=>{ if(progress) progress('atlas',m); };
+  say('fetching fills…');
+  const symbolsP=atlasRpc('/market/rpc','atlas.getSymbols',{}).catch(()=>null);
+  const assetsP=atlasRpc('/market/rpc','atlas.getAssets',{}).catch(()=>null);
+  const fillsP=atlasPaged('atlas.getFills',addr);
+  const transfersP=atlasPaged('atlas.getTransfers',addr).catch(e=>({error:e}));
+  const withdrawalsP=atlasPaged('atlas.getWithdrawals',addr).catch(e=>({error:e}));
+  const txP=atlasPaged('atlas.getTransactions',addr).catch(e=>({error:e}));
+  const balancesP=atlasRpc('/account/rpc','atlas.getBalances',{accountAddress:addr}).catch(()=>null);
+
+  let fills;
+  try{ fills=await fillsP; }
+  catch(e){
+    if(e&&e.code===-12015){ say('no ATLAS account'); return {status:'no-account'}; }
+    throw e;
+  }
+  say(fills.rows.length.toLocaleString('en-US')+' fills · transfers…');
+  const parts=await Promise.all([transfersP,withdrawalsP,txP,balancesP,symbolsP,assetsP]);
+  const bad=x=>x&&x.error;
+  say('done');
+  return {status:'ok',
+    fills:fills.rows,fillsCapped:fills.capped,
+    transfers:bad(parts[0])?null:parts[0].rows,transfersCapped:!bad(parts[0])&&parts[0].capped,
+    withdrawals:bad(parts[1])?null:parts[1].rows,withdrawalsCapped:!bad(parts[1])&&parts[1].capped,
+    transactions:bad(parts[2])?null:parts[2].rows,transactionsCapped:!bad(parts[2])&&parts[2].capped,
+    balances:parts[3],symbols:parts[4],assets:parts[5],
+    partial:[bad(parts[0])?'transfers':null,bad(parts[1])?'withdrawals':null,bad(parts[2])?'transactions':null].filter(Boolean)};
+}
+
+function atlasStats(at){
+  const s={status:at.status,trades:0,spotTrades:0,perpTrades:0,spotVol:0,perpVol:0,volume:0,fees:0,
+    builderFee:0,builderFills:0,pnl:0,markets:new Map(),times:[],fills:[],deposits:null,withdrawals:null,
+    txCount:null,transfersOut:0,nonStableIn:0,caps:[],partial:at.partial||[],balances:[]};
+  if(at.status!=='ok') return s;
+  if(at.fillsCapped) s.caps.push('ATLAS fills capped at the newest 5,000 (10 pages) — older fills may be missing.');
+  if(at.transactionsCapped) s.caps.push('ATLAS transactions capped at the newest 5,000 (10 pages).');
+  if(at.transfersCapped) s.caps.push('ATLAS transfers capped at the newest 5,000 (10 pages).');
+  if(at.withdrawalsCapped) s.caps.push('ATLAS withdrawals capped at the newest 5,000 (10 pages).');
+  const sym=new Map();
+  if(Array.isArray(at.symbols)) for(const m of at.symbols) sym.set(m.marketId,m);
+  const assetSym=new Map([[1,'USDT']]);
+  if(Array.isArray(at.assets)) for(const a of at.assets) assetSym.set(a.assetId,a.symbol);
+  const isStable=id=>['USDT','USDC'].indexOf(assetSym.get(id))>=0;
+
+  for(const f of at.fills){
+    const mkt=sym.get(f.marketId);
+    const kind=mkt?(mkt.kind==='spot'?'spot':'perp'):(f.marketId>=4294967296?'perp':'spot');
+    const mult=mkt?num(mkt.multiplier)||1:1;
+    const name=mkt?String(mkt.symbol):('Market '+f.marketId);
+    const notional=Math.abs(num(f.price)*num(f.size)*mult);
+    s.trades++; if(kind==='spot'){s.spotTrades++;s.spotVol+=notional;}else{s.perpTrades++;s.perpVol+=notional;}
+    s.fees+=num(f.fee); s.pnl+=num(f.realizedPnl);
+    if(f.builderId){ s.builderFills++; s.builderFee+=num(f.builderFee); }
+    const t=f.timestamp||f.timestampMs||0; if(t) s.times.push(t);
+    const m=s.markets.get(name)||{name:name,venue:'ATLAS',kind:kind,vol:0,trades:0};
+    m.vol+=notional; m.trades++; s.markets.set(name,m);
+    s.fills.push({time:t,venue:'ATLAS',market:name,kind:kind,side:f.side||'',dir:f.direction||'',notional:notional,px:num(f.price),sz:num(f.size)});
+  }
+  if(Array.isArray(at.transfers)){
+    s.deposits={count:0,usd:0};
+    for(const r of at.transfers){
+      const t=r.timestampMs||r.timestamp||r.createdAt||0; if(t) s.times.push(t);
+      if(r.direction==='in'){
+        s.deposits.count++;
+        if(isStable(r.assetId)) s.deposits.usd+=num(r.amount); else s.nonStableIn++;
+      } else if(r.direction==='out') s.transfersOut++;
+    }
+  }
+  if(Array.isArray(at.withdrawals)){
+    s.withdrawals={count:0,usd:0};
+    for(const r of at.withdrawals){
+      if(r.status&&/reject|fail|cancel/i.test(String(r.status))) continue;
+      const t=r.createdAt||r.timestampMs||r.timestamp||0; if(t) s.times.push(t);
+      s.withdrawals.count++;
+      if(r.assetId===undefined||r.assetId===null||isStable(r.assetId)) s.withdrawals.usd+=num(r.amount);
+    }
+  }
+  if(Array.isArray(at.transactions)){
+    s.txCount=at.transactions.length;
+    for(const r of at.transactions){ const t=r.createdAt||r.timestampMs||r.timestamp||0; if(t) s.times.push(t); }
+  }
+  if(Array.isArray(at.balances)){
+    s.balances=at.balances.filter(b=>num(b.total)>0)
+      .map(b=>({coin:String(b.asset||assetSym.get(b.assetId)||('Asset '+b.assetId)),total:num(b.total),available:num(b.available),place:b.place||''}));
+  }
+  s.volume=s.spotVol+s.perpVol;
+  return s;
+}
+
+/* ---------- Combined + score ---------- */
+function activityScore(c){
+  const logPart=(v,full,pts)=>pts*clamp01(Math.log10(1+Math.max(0,v))/Math.log10(1+full));
+  const parts={
+    volume:{label:'Volume',pts:logPart(c.volume,1000000,30),max:30},
+    trades:{label:'Trades',pts:logPart(c.trades,5000,25),max:25},
+    days:{label:'Active days',pts:logPart(c.activeDays,180,20),max:20},
+    age:{label:'Wallet age',pts:15*clamp01((c.ageDays||0)/730),max:15},
+    diversity:{label:'Markets',pts:10*clamp01(c.marketCount/25),max:10}
+  };
+  const total=Math.round(Object.keys(parts).reduce((a,k)=>a+parts[k].pts,0));
+  return {total:Math.max(0,Math.min(100,total)),parts:parts};
+}
+
+function combine(hlS,atS){
+  const okHL=hlS.status==='ok', okAT=atS.status==='ok';
+  const times=(okHL?hlS.times:[]).concat(okAT?atS.times:[]).filter(t=>t>0);
+  const days=new Set(times.map(t=>new Date(t).toISOString().slice(0,10)));
+  const firstSeen=times.length?Math.min.apply(null,times):null;
+  const lastActive=times.length?Math.max.apply(null,times):null;
+  const markets=[].concat(okHL?Array.from(hlS.markets.values()):[],okAT?Array.from(atS.markets.values()):[])
+    .sort((a,b)=>b.vol-a.vol);
+  const sum=(a,b)=>((okHL?a:0)||0)+((okAT?b:0)||0);
+  const moneyPart=(h,a)=>{
+    const hp=okHL?h:null, ap=okAT?a:(atS.status==='no-account'?{count:0,usd:0}:null);
+    if(!hp&&!ap) return null;
+    return {count:(hp?hp.count:0)+(ap?ap.count:0),usd:(hp?hp.usd:0)+(ap?ap.usd:0),partial:(!hp&&okHL)||(!ap&&okAT)};
+  };
+  const c={
+    trades:sum(hlS.trades,atS.trades),spotTrades:sum(hlS.spotTrades,atS.spotTrades),perpTrades:sum(hlS.perpTrades,atS.perpTrades),
+    spotVol:sum(hlS.spotVol,atS.spotVol),perpVol:sum(hlS.perpVol,atS.perpVol),
+    fees:sum(hlS.fees,atS.fees),pnl:sum(hlS.pnl,atS.pnl),
+    deposits:moneyPart(hlS.deposits,atS.deposits),withdrawals:moneyPart(hlS.withdrawals,atS.withdrawals),
+    transactions:(okHL?hlS.trades+(hlS.ledgerCount||0):0)+(okAT?(atS.txCount||0):0),
+    txPartial:(okHL&&hlS.ledgerCount===null)||(okAT&&atS.txCount===null),
+    activeDays:days.size,firstSeen:firstSeen,lastActive:lastActive,
+    ageDays:firstSeen?Math.max(0,Math.floor((Date.now()-firstSeen)/86400000)):0,
+    markets:markets,marketCount:markets.length,
+    fills:[].concat(okHL?hlS.fills:[],okAT?atS.fills:[]).sort((a,b)=>b.time-a.time),
+    caps:[].concat(okHL?hlS.caps:[],okAT?atS.caps:[])
+  };
+  c.volume=c.spotVol+c.perpVol;
+  c.score=activityScore(c);
+  return c;
+}
+
+async function scanWallet(addr,progress){
+  const t0=Date.now();
+  const [hlR,atR]=await Promise.allSettled([fetchHyperliquid(addr,progress),fetchAtlas(addr,progress)]);
+  const hl=hlR.status==='fulfilled'?hlR.value:{status:'error',error:String(hlR.reason&&hlR.reason.message||hlR.reason)};
+  const at=atR.status==='fulfilled'?atR.value:{status:'error',error:String(atR.reason&&atR.reason.message||atR.reason)};
+  if(progress){ progress('hl',hl.status==='error'?'unavailable':'done',hl.status); progress('atlas',at.status==='error'?'unavailable':(at.status==='no-account'?'no ATLAS account':'done'),at.status); }
+  const hlS=hlStats(hl), atS=atlasStats(at);
+  hlS.error=hl.error||null; atS.error=at.error||null;
+  return {address:addr,hl:hlS,atlas:atS,combined:combine(hlS,atS),elapsedMs:Date.now()-t0};
+}
+if(typeof globalThis!=='undefined') globalThis.GTECore={scanWallet:scanWallet,fetchHyperliquid:fetchHyperliquid,fetchAtlas:fetchAtlas,hlStats:hlStats,atlasStats:atlasStats,combine:combine,activityScore:activityScore};
+/*CORE_END*/
+</script>
+
+<script>
+'use strict';
+
+// Tap to enter: the user's own song, plain Audio, started synchronously in the tap handler.
+// No fallback track, no lyrics on screen, no click sounds.
+(function(){
+  var song=document.getElementById('song'), mute=document.getElementById('muteBtn');
+  document.getElementById('enterBtn').addEventListener('click',function(){
+    song.play(); // synchronous in the tap handler, so mobile browsers allow it
+    document.getElementById('splash').classList.add('gone');
+    mute.style.display='block'; document.body.classList.add('entered');
+  });
+  mute.addEventListener('click',function(){
+    song.muted=!song.muted;
+    mute.textContent=song.muted?'♪ SOUND OFF':'♪ SOUND ON';
+    mute.setAttribute('aria-label',song.muted?'Unmute music':'Mute music');
+  });
+})();
+const $=id=>document.getElementById(id);
+const DEMO='0xfc0d5a26488590f7809c854b0634417e2fb3ad5d';
+let LAST=null, scanning=false;
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const int=n=>Math.round(n||0).toLocaleString('en-US');
+function money(n){
+  if(n===null||n===undefined||!Number.isFinite(n)) return '—';
+  const a=Math.abs(n), s=n<0?'-$':'$';
+  if(a>=1e9) return s+(a/1e9).toFixed(2)+'B';
+  if(a>=1e6) return s+(a/1e6).toFixed(2)+'M';
+  if(a>=1e4) return s+(a/1e3).toFixed(1)+'K';
+  if(a>=100) return s+a.toLocaleString('en-US',{maximumFractionDigits:0});
+  return s+a.toFixed(2);
+}
+const moneyFull=n=>(n<0?'-$':'$')+Math.abs(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+function ago(t){
+  if(!t) return '';
+  const d=Math.floor((Date.now()-t)/86400000);
+  if(d<0) return 'today'; if(d===0) return 'today'; if(d===1) return '1 day ago';
+  if(d<60) return d+' days ago'; if(d<730) return Math.floor(d/30.44)+' months ago';
+  return (d/365.25).toFixed(1)+' years ago';
+}
+function tier(score,trades){
+  if(!trades) return 'No trades found';
+  if(score>=80) return 'Elite Radar'; if(score>=60) return 'Power Trader';
+  if(score>=40) return 'Active Trader'; if(score>=20) return 'Warming Up'; return 'Cold Start';
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+function setLoad(venue,msg,status){
+  const el=venue==='hl'?$('load-hl'):$('load-atlas');
+  el.querySelector('.st').textContent=msg;
+  if(status==='ok'||status==='no-account') el.className='load-row done';
+  if(status==='error') el.className='load-row fail';
+}
+
+async function runScan(raw){
+  if(scanning) return;
+  const addr=String(raw||'').trim();
+  const err=$('err'); err.style.display='none';
+  if(!/^0x[0-9a-fA-F]{40}$/.test(addr)){
+    err.textContent='That does not look like a wallet address. Paste a 42-character address starting with 0x — copy it from your GTE profile. Never paste a seed phrase or private key anywhere.';
+    err.style.display='block'; return;
+  }
+  scanning=true;
+  $('scanBtn').disabled=true; $('demoBtn').disabled=true; $('scanBtn').textContent='Scanning…';
+  $('loading').style.display='block'; $('results').style.display='none';
+  $('load-hl').className='load-row'; $('load-atlas').className='load-row';
+  setLoad('hl','connecting…'); setLoad('atlas','connecting…');
+  try{
+    const r=await GTECore.scanWallet(addr,setLoad);
+    if(r.hl.status==='error'&&r.atlas.status==='error'){
+      err.textContent='Both venue APIs are unavailable right now (Hyperliquid: '+(r.hl.error||'error')+' · ATLAS: '+(r.atlas.error||'error')+'). Nothing is shown as zero — please try again in a minute.';
+      err.style.display='block'; $('loading').style.display='none'; return;
+    }
+    LAST=r; render(r);
+    try{ history.replaceState(null,'',location.pathname+'?address='+addr); }catch(e){}
+    $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    err.textContent='Scan failed: '+(e&&e.message||e)+'. Please try again.';
+    err.style.display='block';
+  }finally{
+    scanning=false; $('scanBtn').disabled=false; $('demoBtn').disabled=false; $('scanBtn').textContent='Scan wallet';
+    setTimeout(()=>{ $('loading').style.display='none'; },700);
+  }
+}
+
+function stat(k,v,d,cls){ return '<div class="stat '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>'; }
+function kv(k,v){ return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'; }
+
+function venueCardHL(s){
+  let body='';
+  if(s.status==='error') body='<p class="empty">Unavailable right now ('+esc(s.error||'request failed')+'). Shown as unavailable — not as zero. Scan again to retry.</p>';
+  else if(!s.trades&&!s.ledgerCount) body='<p class="empty">No public Hyperliquid fills or ledger activity found for this wallet.</p>'+balanceHL(s);
+  else{
+    body=kv('Trades (fills)',int(s.trades))
+      +kv('Perp / Spot',int(s.perpTrades)+' / '+int(s.spotTrades))
+      +kv('Volume',money(s.volume)+' <small style="color:var(--dim)">(perp '+money(s.perpVol)+' · spot '+money(s.spotVol)+')</small>')
+      +kv('Fees paid (USDC)',moneyFull(s.fees)+(s.nonStableFeeFills?' + '+int(s.nonStableFeeFills)+' non-USDC fee fills':''))
+      +kv('Builder-fee fills',s.builderFills?int(s.builderFills)+' · '+moneyFull(s.builderFee)+' builder fee':'none seen')
+      +kv('Closed PnL (reported)','<span class="'+(s.pnl>=0?'pos':'neg')+'">'+moneyFull(s.pnl)+'</span>')
+      +(s.deposits?kv('Deposits',int(s.deposits.count)+' · '+moneyFull(s.deposits.usd)+' USDC'):kv('Deposits','unavailable'))
+      +(s.withdrawals?kv('Withdrawals',int(s.withdrawals.count)+' · '+moneyFull(s.withdrawals.usd)+' USDC'):kv('Withdrawals','unavailable'))
+      +(s.ledgerCount!==null?kv('Ledger rows',int(s.ledgerCount)+' <small style="color:var(--dim)">('+int(s.otherLedger)+' other: transfers, claims…)</small>'):'')
+      +kv('Markets traded',int(s.markets.size))
+      +balanceHL(s)
+      +(s.builderFills?'<p class="formula">Builder fees mean <b>some</b> app routed those fills — Hyperliquid does not publicly name which builder, so this site never guesses.</p>':'');
+  }
+  const badge=s.status==='error'?'<span class="badge bad">UNAVAILABLE</span>':'<span class="badge ok">LIVE DATA</span>';
+  return '<div class="card hl"><div class="vtitle"><span class="dot t"></span><b>Hyperliquid</b>'+badge+'</div>'
+    +'<div class="vsub">This wallet on Hyperliquid — all apps included, not GTE-only.</div>'+body+'</div>';
+}
+function balanceHL(s){
+  let h='';
+  if(s.perpValue!==null) h+=kv('Perp account value now',moneyFull(s.perpValue)+(s.positions?' · '+int(s.positions)+' open position'+(s.positions>1?'s':'')+' ('+money(s.positionNotional)+')':' · no open positions'));
+  if(s.spotBalances.length) h+=kv('Spot balances',s.spotBalances.map(b=>esc(b.coin)+' '+(b.total>=100?int(b.total):b.total.toFixed(b.total<0.01?6:4))).join(' · '));
+  return h;
+}
+function venueCardAT(s){
+  let body='', badge;
+  if(s.status==='error'){ badge='<span class="badge bad">UNAVAILABLE</span>'; body='<p class="empty">Unavailable right now ('+esc(s.error||'request failed')+'). Shown as unavailable — not as zero. Scan again to retry.</p>'; }
+  else if(s.status==='no-account'){ badge='<span class="badge no">NO ATLAS ACCOUNT</span>'; body='<p class="empty">ATLAS has no account for this wallet — it has never traded or deposited there under this address. That is different from an account with zero trades, so we show it honestly.</p>'; }
+  else{
+    badge='<span class="badge ok">LIVE DATA</span>';
+    body=kv('Trades (fills)',int(s.trades))
+      +kv('Perp / Spot',int(s.perpTrades)+' / '+int(s.spotTrades))
+      +kv('Volume',money(s.volume)+' <small style="color:var(--dim)">(perp '+money(s.perpVol)+' · spot '+money(s.spotVol)+')</small>')
+      +kv('Fees paid',moneyFull(s.fees))
+      +kv('Fills with a builder ID',s.builderFills?int(s.builderFills)+(s.builderFee?' · '+moneyFull(s.builderFee)+' builder fee':''):'none seen')
+      +kv('Realized PnL (reported)','<span class="'+(s.pnl>=0?'pos':'neg')+'">'+moneyFull(s.pnl)+'</span>')
+      +(s.deposits?kv('Transfers in (deposits)',int(s.deposits.count)+' · '+moneyFull(s.deposits.usd)+' stable'+(s.nonStableIn?' + '+int(s.nonStableIn)+' non-stable':'')):kv('Transfers in','unavailable'))
+      +(s.withdrawals?kv('Withdrawals',int(s.withdrawals.count)+' · '+moneyFull(s.withdrawals.usd)):kv('Withdrawals','unavailable'))
+      +(s.transfersOut?kv('Transfers out',int(s.transfersOut)+' <small style="color:var(--dim)">(not added to withdrawals)</small>'):'')
+      +(s.txCount!==null?kv('ATLAS transactions',int(s.txCount)):kv('ATLAS transactions','unavailable'))
+      +kv('Markets traded',int(s.markets.size))
+      +(s.balances.length?kv('Balances now',s.balances.map(b=>esc(b.coin)+' '+b.total.toFixed(b.total<0.01?6:2)).join(' · ')):'')
+      +(s.builderFills?'<p class="formula">ATLAS builder IDs are anonymous addresses — the public API does not say which app they belong to, so no fill here is labelled as GTE.</p>':'');
+  }
+  return '<div class="card at"><div class="vtitle"><span class="dot o"></span><b>LayerZero ATLAS</b>'+badge+'</div>'
+    +'<div class="vsub">This wallet on ATLAS — all apps included, not GTE-only.</div>'+body+'</div>';
+}
+
+function render(r){
+  const c=r.combined, hl=r.hl, at=r.atlas;
+  const partial=[];
+  if(hl.status==='error') partial.push('Hyperliquid was unavailable, so totals use ATLAS only.');
+  if(at.status==='error') partial.push('ATLAS was unavailable, so totals use Hyperliquid only.');
+  if(hl.status==='ok'&&hl.ledgerCount===null) partial.push('Hyperliquid ledger (deposits/withdrawals) was unavailable.');
+  if(at.partial&&at.partial.length) partial.push('ATLAS '+at.partial.join(', ')+' unavailable.');
+  const warnings=partial.concat(c.caps);
+  const capped=c.caps.length>0;
+  const score=c.score.total;
+  const circ=2*Math.PI*82;
+  const parts=c.score.parts;
+  const brow=p=>'<div class="brow"><span class="lab">'+p.label+'</span><div class="bar"><i style="width:'+Math.round(p.pts/p.max*100)+'%"></i></div><span class="val">'+p.pts.toFixed(1)+' / '+p.max+'</span></div>';
+
+  let h='';
+  h+='<div class="rhead"><div class="who">WALLET REPORT<br><b>'+esc(r.address)+'</b></div>'
+    +'<div class="elapsed">scanned live in '+(r.elapsedMs/1000).toFixed(2)+'s · '+(hl.status==='ok'?'Hyperliquid ✓':'Hyperliquid ✕')+' · '+(at.status==='ok'?'ATLAS ✓':at.status==='no-account'?'ATLAS: no account':'ATLAS ✕')+'</div></div>';
+  if(warnings.length) h+='<div class="warn"><b>'+(partial.length?'Partial report. ':'Scan limits. ')+'</b>'+warnings.map(esc).join(' ')+'</div>';
+  if(!c.trades&&!c.transactions) h+='<div class="warn"><b>No public activity found.</b> This wallet has no fills or ledger activity on Hyperliquid'+(at.status==='no-account'?' and no ATLAS account':' or ATLAS')+'. If you trade on GTE, check you copied the embedded wallet address from your GTE profile — a different login can mean a different wallet.</div>';
+
+  h+='<div class="scorecard"><div class="dialbox">'
+    +'<div class="dial"><svg width="190" height="190" viewBox="0 0 190 190">'
+    +'<circle cx="95" cy="95" r="82" fill="none" stroke="#20242a" stroke-width="11"/>'
+    +'<circle cx="95" cy="95" r="82" fill="none" stroke="#c8f542" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+circ.toFixed(1)+'" stroke-dashoffset="'+(circ*(1-score/100)).toFixed(1)+'"/>'
+    +'</svg><div class="num"><b>'+score+'</b><span>ACTIVITY / 100</span></div></div>'
+    +'<div class="tier">'+esc(tier(score,c.trades))+'</div>'
+    +'<p>This site\'s own score.<br>Not GTE points. Not an airdrop score.</p></div>'
+    +'<div class="breakdown"><h3>SCORE BREAKDOWN — FULL FORMULA, NO BLACK BOX</h3>'
+    +brow(parts.volume)+brow(parts.trades)+brow(parts.days)+brow(parts.age)+brow(parts.diversity)
+    +'<p class="formula">Volume 30 (log, full at $1M) · Trades 25 (log, full at 5,000 fills) · Active days 20 (log, full at 180) · Wallet age 15 (full at 730 days) · Markets 10 (full at 25). Computed from the scanned public data below.</p>'
+    +'</div></div>';
+
+  h+='<div class="grid">'
+    +stat('Total volume',money(c.volume),'Perp '+money(c.perpVol)+' · Spot '+money(c.spotVol)+'<br>USD notional, both venues','big')
+    +stat('Total trades',int(c.trades),'Perp '+int(c.perpTrades)+' · Spot '+int(c.spotTrades)+'<br>Fills, both venues','big')
+    +stat('Total transactions',int(c.transactions)+(c.txPartial?' +':''),'HL fills + HL ledger + ATLAS transactions'+(c.txPartial?'<br>one part unavailable':''))
+    +stat('Active days',int(c.activeDays),'Distinct UTC days in scanned data')
+    +stat('Perp volume',money(c.perpVol),int(c.perpTrades)+' perp trades')
+    +stat('Spot volume',money(c.spotVol),int(c.spotTrades)+' spot trades')
+    +stat('Deposits',c.deposits?money(c.deposits.usd):'—',c.deposits?int(c.deposits.count)+' deposits · HL USDC + ATLAS transfers in (stable $)':'unavailable')
+    +stat('Withdrawals',c.withdrawals?money(c.withdrawals.usd):'—',c.withdrawals?int(c.withdrawals.count)+(c.withdrawals.count===1?' withdrawal':' withdrawals')+' · HL USDC + ATLAS stable':'unavailable')
+    +stat('First seen',c.firstSeen?fmtDate(c.firstSeen):'—',c.firstSeen?ago(c.firstSeen)+' · earliest public activity'+(capped?' in scanned window':'')+'<br>Not a GTE signup date':'no activity')
+    +stat('Last active',c.lastActive?fmtDate(c.lastActive):'—',c.lastActive?ago(c.lastActive):'no activity')
+    +stat('Fees paid',money(c.fees),'Reported fill fees, both venues')
+    +stat('Realized PnL','<span class="'+(c.pnl>=0?'pos':'neg')+'">'+money(c.pnl)+'</span>','As reported by venues · excl. funding &amp; unrealized · not total profit')
+    +stat('Markets traded',int(c.marketCount),'Distinct venue + market pairs')
+    +stat('Wallet age',c.firstSeen?int(c.ageDays)+'d':'—','Since first seen on these venues')
+    +stat('Avg trade size',c.trades?money(c.volume/c.trades):'—','Volume ÷ fills')
+    +stat('Venues used',(hl.status==='ok'&&(hl.trades||hl.ledgerCount)?1:0)+(at.status==='ok'?1:0)+' / 2','Hyperliquid '+(hl.status==='ok'?((hl.trades||hl.ledgerCount)?'✓':'—'):'✕')+' · ATLAS '+(at.status==='ok'?'✓':at.status==='no-account'?'no account':'✕'))
+    +'</div>';
+
+  h+='<h2 class="sec">Venue breakdown</h2><p class="secsub">Where the activity actually happened. Both venues include trades from every app that routes there.</p>'
+    +'<div class="two">'+venueCardHL(hl)+venueCardAT(at)+'</div>';
+
+  if(c.markets.length){
+    const top=c.markets.slice(0,8);
+    // months: last 12 active months by fill count
+    const byMo=new Map();
+    for(const f of c.fills){ if(!f.time) continue; const k=new Date(f.time).toISOString().slice(0,7); byMo.set(k,(byMo.get(k)||0)+1); }
+    const months=Array.from(byMo.entries()).sort((a,b)=>a[0]<b[0]?-1:1).slice(-12);
+    const maxMo=Math.max.apply(null,months.map(m=>m[1]).concat([1]));
+    const moLab=k=>new Date(k+'-15T00:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+    h+='<h2 class="sec">Markets &amp; rhythm</h2><p class="secsub">Top markets by scanned volume, and trades per month.</p><div class="two">'
+      +'<div class="card"><h3>TOP MARKETS</h3>'
+      +top.map((m,i)=>'<div class="mrow"><span class="rk">'+String(i+1).padStart(2,'0')+'</span><div class="mk"><b>'+esc(m.name)+'</b><span class="tag '+(m.venue==='HL'?'hl':'at')+'">'+(m.venue==='HL'?'HYPERLIQUID':'ATLAS')+'</span><small>'+m.kind.toUpperCase()+' · '+int(m.trades)+' trades</small></div><div class="mv">'+money(m.vol)+'<small>'+(c.volume?Math.round(m.vol/c.volume*100):0)+'% of volume</small></div></div>').join('')
+      +'</div>'
+      +'<div class="card"><h3>TRADES BY MONTH — LAST '+months.length+' ACTIVE MONTH'+(months.length>1?'S':'')+'</h3>'
+      +'<div class="months">'+months.map(m=>'<div class="mo"><b>'+int(m[1])+'</b><i style="height:'+Math.max(3,Math.round(m[1]/maxMo*78))+'px"></i><span>'+esc(moLab(m[0]))+'</span></div>').join('')+'</div>'
+      +'<h3 style="margin-top:34px">LATEST TRADES</h3>'
+      +c.fills.slice(0,6).map(f=>'<div class="mrow"><span class="rk">'+(f.venue==='HL'?'HL':'AT')+'</span><div class="mk"><b>'+esc(f.market)+'</b><small>'+esc((f.side||'')+(f.dir?' · '+f.dir:''))+' · '+fmtDate(f.time)+'</small></div><div class="mv">'+money(f.notional)+'</div></div>').join('')
+      +'</div></div>';
+  }
+
+  const shareText='My wallet on GTE Trader Radar (unofficial): Activity '+score+'/100 · '+money(c.volume)+' volume · '+int(c.trades)+' trades · '+int(c.activeDays)+' active days on Hyperliquid + ATLAS, the venues @GTE_XYZ routes to. Real public data, no fake points. Built by @Novelp99';
+  h+='<div class="share">'
+    +'<button class="primary" id="cardBtn" type="button">Download share card</button>'
+    +'<button class="ghost" id="copyBtn" type="button">Copy report link</button>'
+    +'<a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(shareText+'\n'+reportLink(r.address))+'">Post on X</a>'
+    +'</div>'
+    +'<p class="hint" style="text-align:center">The card and link say “unofficial · not GTE-only” too — honest stats travel better.</p>';
+
+  const el=$('results'); el.innerHTML=h; el.style.display='block';
+  $('cardBtn').addEventListener('click',()=>downloadCard(r));
+  $('copyBtn').addEventListener('click',async()=>{
+    try{ await navigator.clipboard.writeText(reportLink(r.address)); toast('Report link copied'); }
+    catch(e){ toast(reportLink(r.address)); }
+  });
+}
+function reportLink(addr){ return location.origin+location.pathname+'?address='+addr; }
+
+function downloadCard(r){
+  const c=r.combined, W=1200, H=675;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  x.fillStyle='#08090a'; x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.05)'; x.lineWidth=1;
+  for(let i=0;i<=W;i+=48){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,H); x.stroke(); }
+  for(let i=0;i<=H;i+=48){ x.beginPath(); x.moveTo(0,i); x.lineTo(W,i); x.stroke(); }
+  const g=x.createRadialGradient(1020,40,20,1020,40,520); g.addColorStop(0,'rgba(200,245,66,.28)'); g.addColorStop(1,'rgba(200,245,66,0)');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.strokeStyle='#c8f542'; x.lineWidth=3; x.strokeRect(14,14,W-28,H-28);
+  const mono=s=>'600 '+s+'px ui-monospace,Menlo,Consolas,monospace';
+  const sans=(w,s)=>w+' '+s+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  // radar mark
+  x.strokeStyle='#c8f542'; x.lineWidth=3;
+  x.beginPath(); x.arc(92,92,34,0,7); x.stroke();
+  x.lineWidth=1.5; x.beginPath(); x.arc(92,92,20,0,7); x.stroke();
+  x.beginPath(); x.moveTo(92,92); x.lineTo(118,70); x.stroke();
+  x.fillStyle='#c8f542'; x.beginPath(); x.arc(92,92,5,0,7); x.fill();
+  x.fillStyle='#f4f6f2'; x.font=sans(900,40); x.fillText('GTE TRADER RADAR',148,92);
+  x.fillStyle='#9aa3ab'; x.font=mono(19); x.fillText('UNOFFICIAL · WALLET ACTIVITY ON HYPERLIQUID + ATLAS',150,126);
+  x.fillStyle='#c8f542'; x.font=mono(22); x.fillText(short(r.address)+'   ·   '+tier(c.score.total,c.trades).toUpperCase(),64,190);
+  // score dial
+  const cx=210, cy=390, rad=128;
+  x.lineWidth=16; x.strokeStyle='#20242a'; x.beginPath(); x.arc(cx,cy,rad,0,7); x.stroke();
+  x.strokeStyle='#c8f542'; x.lineCap='round';
+  x.beginPath(); x.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*c.score.total/100); x.stroke();
+  x.fillStyle='#f4f6f2'; x.textAlign='center'; x.font=sans(900,104); x.fillText(String(c.score.total),cx,cy+22);
+  x.fillStyle='#9aa3ab'; x.font=mono(18); x.fillText('ACTIVITY / 100',cx,cy+62); x.textAlign='left';
+  const rows=[
+    ['TOTAL VOLUME',money(c.volume)],['TRADES',int(c.trades)+' ('+int(c.perpTrades)+'P · '+int(c.spotTrades)+'S)'],
+    ['ACTIVE DAYS',int(c.activeDays)],['MARKETS',int(c.marketCount)],
+    ['FIRST SEEN',c.firstSeen?fmtDate(c.firstSeen):'—'],['FEES PAID',money(c.fees)]
+  ];
+  let yy=268;
+  for(const row of rows){
+    x.fillStyle='#6b747d'; x.font=mono(18); x.fillText(row[0],420,yy);
+    x.fillStyle='#f4f6f2'; x.font=sans(850,34); x.fillText(row[1],640,yy+4);
+    x.strokeStyle='rgba(255,255,255,.09)'; x.lineWidth=1;
+    x.beginPath(); x.moveTo(420,yy+22); x.lineTo(1136,yy+22); x.stroke();
+    yy+=56;
+  }
+  x.fillStyle='#9aa3ab'; x.font=mono(18);
+  x.fillText('Wallet activity on the venues GTE routes to — not GTE-only. Not GTE points.',64,606);
+  x.fillStyle='#c8f542'; x.font=mono(20);
+  x.fillText('Built by @Novelp99    ·    Official GTE @GTE_XYZ · app.gte.xyz',64,640);
+  const a=document.createElement('a');
+  a.download='gte-trader-radar-'+r.address.slice(2,8)+'.png';
+  a.href=cv.toDataURL('image/png'); a.click();
+  toast('Share card downloaded');
+}
+
+$('scanBtn').addEventListener('click',()=>runScan($('addr').value));
+$('demoBtn').addEventListener('click',()=>{ $('addr').value=DEMO; runScan(DEMO); });
+$('addr').addEventListener('keydown',e=>{ if(e.key==='Enter') runScan($('addr').value); });
+(function(){
+  const q=new URLSearchParams(location.search).get('address');
+  if(q){ $('addr').value=q; runScan(q); }
+})();
+</script>
+
+<script>
+/* Real limb dance: 8 full-body poses of Novelp99, frame by frame (from Base Orbit 3D).
+   Character moves, page never shakes, no click sounds. */
+(function(){
+ const frames=[1,2,3,4,5,6,7,8].map(n=>'dance-'+n+'.webp');
+ addEventListener('load',()=>setTimeout(()=>frames.forEach(f=>{const i=new Image();i.src=f;}),600));
+ const seq=[[6,0,0],[1,0,-10],[2,-16,0],[3,22,2],[3,44,0],[4,20,6],[5,-8,-14],[6,0,-6],[2,18,0],[1,0,-12],[5,10,-16],[3,-34,2],[4,-12,6],[6,0,-8],[7,0,4],[7,0,4],[8,0,-8],[8,0,0]];
+ let timer=0,idle=0;
+ function show(c,pose,x,y){const d=c.querySelector('.nc-dance'); if(!d) return; d.src=frames[pose-1];
+   d.style.transform='translate('+x+'px,'+y+'px)'; c.classList.add('dancing');}
+ function dance(c){
+   clearInterval(timer); clearInterval(idle); let i=0;
+   const step=()=>{const q=seq[i%seq.length]; show(c,q[0],q[1],q[2]); i++;
+     if(i>=seq.length*2){clearInterval(timer); show(c,8,0,0);
+       setTimeout(()=>{c.classList.remove('dancing'); startIdle(c);},900);}};
+   step(); timer=setInterval(step,400);
+ }
+ function startIdle(c){
+   if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   clearInterval(idle); let i=0; const poses=[[6,0,-4],[3,10,2],[6,0,-4],[2,-8,0]];
+   idle=setInterval(()=>{ if(!document.body.classList.contains('entered')||document.hidden) return;
+     const q=poses[i++%poses.length]; show(c,q[0],q[1],q[2]); },1100);
+ }
+ document.addEventListener('pointerdown',e=>{
+   const c=e.target.closest?e.target.closest('.stage .novel-char'):null; if(c) dance(c);
+ },{passive:true});
+ const c=document.querySelector('.stage .novel-char');
+ if(c){ startIdle(c); c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dance(c);} }); }
+})();
+</script>
+</body>
+</html>

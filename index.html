@@ -64,6 +64,35 @@ h1 .lm{color:var(--lime)}
 .honest b{color:#fff}
 .honest ul{margin:10px 0 0 18px;color:#c4cbc0;font-size:13.5px}
 .honest li{margin:4px 0}
+
+/* login method guide */
+.login-guide{background:linear-gradient(180deg,#14171a,#0d0f10);border:1px solid rgba(200,245,66,.55);border-radius:18px;padding:20px;margin:20px 0 14px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(200,245,66,.06)}
+.login-guide .lg-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--lime)}
+.login-guide h2{font-size:clamp(23px,5vw,32px);letter-spacing:-.02em;line-height:1.1;margin:7px 0 7px}
+.login-guide .lg-sub{color:var(--muted);font-size:14.5px;max-width:720px}
+.login-guide .lg-sub b{color:var(--text)}
+.lg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0 0}
+.lg-btn{min-height:92px;padding:14px 8px 12px;border-radius:14px;background:#0a0c0d;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:14px;transition:border-color .15s,background .15s,transform .15s}
+.lg-btn:hover{border-color:var(--lime);transform:translateY(-2px)}
+.lg-btn[aria-pressed="true"]{background:rgba(200,245,66,.13);border-color:var(--lime);box-shadow:0 0 0 3px rgba(200,245,66,.12)}
+.lg-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#08090a;font-weight:900;font-size:20px;line-height:1}
+.lg-icon.google{background:#fff;font-family:Arial,sans-serif;background:linear-gradient(90deg,#4285f4 0 25%,#ea4335 25% 50%,#fbbc05 50% 75%,#34a853 75%);-webkit-background-clip:text;background-clip:text;color:transparent;border:1px solid var(--line2)}
+.lg-icon.mail{background:var(--teal)} .lg-icon.wallet{background:var(--lime)}
+.lg-btn small{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim);font-weight:500}
+.lg-panel{display:none;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#0a0c0d;padding:17px}
+.lg-panel.open{display:block}
+.lg-panel h3{font-size:17px;margin-bottom:12px}
+.lg-panel ol{list-style:none;counter-reset:lg;display:grid;gap:10px}
+.lg-panel li{counter-increment:lg;display:flex;gap:11px;color:var(--muted);font-size:14.5px;align-items:flex-start}
+.lg-panel li::before{content:counter(lg);flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#101402;font-weight:900;font-size:13px}
+.lg-panel li b{color:var(--text)}
+.lg-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lg-actions a,.lg-actions button{display:inline-flex;align-items:center;justify-content:center;padding:13px 17px;border-radius:10px;font-weight:850;font-size:14px}
+.lg-open{background:var(--lime);color:#101402}.lg-open:hover{text-decoration:none;background:#d6ff5e}
+.lg-paste{background:var(--panel2)}
+.lg-safe{margin-top:15px;border:1px solid rgba(79,227,193,.45);background:rgba(79,227,193,.07);border-radius:11px;padding:12px 14px;color:#c9f5e9;font-size:13.5px}
+.lg-safe b{color:#fff}
+@media(max-width:640px){.login-guide{padding:17px 14px}.lg-grid{grid-template-columns:repeat(2,1fr)}.lg-btn{min-height:96px}.lg-actions>*{flex:1 1 100%}}
 /* scan box */
 .scan{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .scan label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);display:block;margin-bottom:10px}
@@ -317,7 +346,22 @@ footer .b b{color:var(--text)}
   </ul>
 </section>
 
-<section class="scan">
+
+<section class="login-guide" aria-label="Find your GTE wallet address">
+  <div class="lg-kicker">START HERE · FIND YOUR ADDRESS</div>
+  <h2>How did you login to GTE?</h2>
+  <p class="lg-sub">Tap your login method. X, Google and email accounts each have a <b>GTE embedded wallet address</b> inside GTE — that public 0x address is what you paste below.</p>
+  <div class="lg-grid" role="group" aria-label="GTE login method">
+    <button class="lg-btn" type="button" data-lg="x" aria-pressed="false"><span class="lg-icon">𝕏</span>X (Twitter)<small>SOCIAL LOGIN</small></button>
+    <button class="lg-btn" type="button" data-lg="google" aria-pressed="false"><span class="lg-icon google">G</span>Google<small>SOCIAL LOGIN</small></button>
+    <button class="lg-btn" type="button" data-lg="email" aria-pressed="false"><span class="lg-icon mail">✉</span>Email<small>EMAIL LOGIN</small></button>
+    <button class="lg-btn" type="button" data-lg="wallet" aria-pressed="false"><span class="lg-icon wallet">◆</span>Wallet<small>OWN WALLET</small></button>
+  </div>
+  <div class="lg-panel" id="lgPanel" aria-live="polite"></div>
+  <div class="lg-safe">🔒 <b>We never ask for your login or password.</b> Do not log in on this site. We only need your <b>public wallet address</b> (0x…) — never a password, code, seed phrase or private key.</div>
+</section>
+
+<section class="scan" id="scanBox">
   <label for="addr">WALLET ADDRESS</label>
   <div class="row">
     <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…  (42 characters)">
@@ -325,11 +369,6 @@ footer .b b{color:var(--text)}
     <button class="ghost" id="demoBtn" type="button">Demo</button>
   </div>
   <p class="hint">Demo loads a <b>real active ATLAS wallet</b> (public address) so you can see a full report. We never ask for a seed phrase or private key — <b>never share those with any site.</b></p>
-  <div class="steps">
-    <div class="step"><i>STEP 1</i>Open <b><a href="https://app.gte.xyz" target="_blank" rel="noopener">app.gte.xyz</a></b> and log in the way you normally do.</div>
-    <div class="step"><i>STEP 2</i>Open your <b>GTE profile</b> and copy your <b>embedded wallet address</b> (it starts with 0x).</div>
-    <div class="step"><i>STEP 3</i>Paste it here and tap <b>Scan wallet</b>. Any other wallet works too.</div>
-  </div>
   <div class="err" id="err"></div>
   <div class="loading" id="loading">
     <div class="load-row" id="load-hl"><span class="spin"></span><span>HYPERLIQUID</span><span class="st">waiting…</span></div>
@@ -979,6 +1018,45 @@ $('addr').addEventListener('keydown',e=>{ if(e.key==='Enter') runScan($('addr').
  },{passive:true});
  const c=document.querySelector('.stage .novel-char');
  if(c){ startIdle(c); c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); dance(c);} }); }
+})();
+
+/* login-method guide: instructions only, no OAuth/login on this site */
+(function(){
+  var embedded=function(name,loginStep){return {title:name+' login — copy your GTE wallet address',steps:[
+    'Open <b>app.gte.xyz</b> using the button below.',
+    loginStep,
+    'Inside GTE, tap your <b>profile picture, avatar or account menu</b>.',
+    'Find your <b>wallet address</b> — it starts with <b>0x</b>. If it looks shortened, tap the address or the <b>copy icon</b> to copy the full address.',
+    'Come back here, paste it in the box below and tap <b>Scan wallet</b>.'
+  ],note:'Use the same login you traded with — a different X, Google or email account can have a different GTE wallet.'};};
+  var guides={
+    x:embedded('X (Twitter)','Log in to GTE with the <b>same X (Twitter) account</b> you normally use.'),
+    google:embedded('Google','Log in to GTE with the <b>same Google account</b> you normally use.'),
+    email:embedded('Email','Log in to GTE with the <b>same email address</b> you normally use.'),
+    wallet:{title:'Wallet login — just paste your address',steps:[
+      'Copy the <b>public 0x address</b> of the wallet you connected to GTE.',
+      'Paste it in the box below.',
+      'Tap <b>Scan wallet</b>. You do not need to connect your wallet here.'
+    ],note:'Any public wallet address works — checking it cannot move funds or approve anything.'}
+  };
+  var panel=document.getElementById('lgPanel');
+  document.querySelectorAll('[data-lg]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('[data-lg]').forEach(function(b){b.setAttribute('aria-pressed','false')});
+      btn.setAttribute('aria-pressed','true');
+      var g=guides[btn.getAttribute('data-lg')];
+      panel.innerHTML='<h3>'+g.title+'</h3><ol>'+g.steps.map(function(x){return '<li><span>'+x+'</span></li>'}).join('')+'</ol>'
+        +'<p class="hint">'+g.note+'</p><div class="lg-actions">'
+        +(btn.getAttribute('data-lg')==='wallet'?'':'<a class="lg-open" href="https://app.gte.xyz" target="_blank" rel="noopener">Open GTE ↗</a>')
+        +'<button class="lg-paste" type="button" id="lgPaste">I copied it — paste below ↓</button></div>';
+      panel.classList.add('open');
+      document.getElementById('lgPaste').addEventListener('click',function(){
+        var input=document.getElementById('addr');
+        document.getElementById('scanBox').scrollIntoView({behavior:'smooth',block:'center'});
+        setTimeout(function(){input.focus({preventScroll:true})},450);
+      });
+    });
+  });
 })();
 </script>
 </body>

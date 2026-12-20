@@ -4,21 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GTE Trader Radar — Unofficial Wallet Activity on Hyperliquid + ATLAS</title>
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://habib54y.github.io/gte-trader-radar/">
-<meta property="og:title" content="GTE Trader Radar — Unofficial">
-<meta property="og:description" content="Check any wallet's real public trading activity on Hyperliquid + ATLAS, the venues GTE routes to. Honest stats, no fake points. Built by @Novelp99.">
-<meta property="og:image" content="https://habib54y.github.io/gte-trader-radar/og-thumbnail.jpg">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="900">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GTE Trader Radar — Unofficial">
-<meta name="twitter:description" content="Check any wallet's real public trading activity on Hyperliquid + ATLAS, the venues GTE routes to. Honest stats, no fake points. Built by @Novelp99.">
-<meta name="twitter:image" content="https://habib54y.github.io/gte-trader-radar/og-thumbnail.jpg">
-
 <meta name="description" content="Unofficial wallet checker: real public activity on Hyperliquid and LayerZero ATLAS, the venues GTE routes to. Not GTE-only stats, no login, no wallet connect. Built by @Novelp99.">
 <meta name="theme-color" content="#08090a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23c8f542' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%23c8f542'/%3E%3Cpath d='M50 50 L86 22' stroke='%23c8f542' stroke-width='7'/%3E%3C/svg%3E">
+<meta property="og:title" content="GTE Trader Radar — Unofficial">
+<meta property="og:description" content="Check any wallet's real public trading activity on Hyperliquid + ATLAS, the venues GTE routes to. Honest stats, no fake points.">
 <style>
 :root{
   --bg:#08090a; --panel:#101214; --panel2:#15181b; --line:#23272c; --line2:#2e343b;
@@ -349,7 +339,7 @@ footer .b b{color:var(--text)}
   <h2>⚠ READ THIS FIRST — WHAT THESE NUMBERS ARE</h2>
   <p><b>This is an unofficial, community-built checker. It is not made by GTE, and the numbers are not GTE-only stats.</b> GTE has no public per-user API, and neither venue publicly says which app sent a trade — ATLAS builder IDs are anonymous, and Hyperliquid fills can show a builder fee without naming the builder. GTE's Twitter / Google (Privy) login also can't be used by a third-party site like this one.</p>
   <ul>
-    <li>The check is <b>by wallet address</b> — copy your GTE / Privy embedded wallet address from your GTE profile, or use any wallet.</li>
+    <li>The check is <b>by wallet address</b> — paste a wallet that traded <b>directly</b> on Hyperliquid or ATLAS. <b>Important:</b> the GTE embedded wallet shown in your GTE profile is only a deposit wallet that forwards funds onward, so it will usually show <b>0</b> here even if you traded on GTE.</li>
     <li>Stats are that wallet's <b>real activity on the venues GTE routes to</b> (Hyperliquid + ATLAS).</li>
     <li>Trades made <b>through other apps</b> on those venues are included. GTE-only activity <b>cannot be separated publicly</b>.</li>
     <li>The Activity Score is this site's own formula — <b>not GTE points, not an airdrop score</b>, and not a promise of anything.</li>
@@ -360,7 +350,7 @@ footer .b b{color:var(--text)}
 <section class="login-guide" aria-label="Find your GTE wallet address">
   <div class="lg-kicker">START HERE · FIND YOUR ADDRESS</div>
   <h2>How did you login to GTE?</h2>
-  <p class="lg-sub">Tap your login method. X, Google and email accounts each have a <b>GTE embedded wallet address</b> inside GTE — that public 0x address is what you paste below.</p>
+  <p class="lg-sub">Tap your login method — honest answer first: if you log in with X, Google or email, your GTE embedded wallet is only a <b>deposit wallet</b>. GTE trades from a separate account it does not publish, so that address will usually show <b>0</b> here. This checker works fully for a wallet you traded with <b>directly</b> on Hyperliquid or ATLAS.</p>
   <div class="lg-grid" role="group" aria-label="GTE login method">
     <button class="lg-btn" type="button" data-lg="x" aria-pressed="false"><span class="lg-icon">𝕏</span>X (Twitter)<small>SOCIAL LOGIN</small></button>
     <button class="lg-btn" type="button" data-lg="google" aria-pressed="false"><span class="lg-icon google">G</span>Google<small>SOCIAL LOGIN</small></button>
@@ -867,7 +857,7 @@ function render(r){
   h+='<div class="rhead"><div class="who">WALLET REPORT<br><b>'+esc(r.address)+'</b></div>'
     +'<div class="elapsed">scanned live in '+(r.elapsedMs/1000).toFixed(2)+'s · '+(hl.status==='ok'?'Hyperliquid ✓':'Hyperliquid ✕')+' · '+(at.status==='ok'?'ATLAS ✓':at.status==='no-account'?'ATLAS: no account':'ATLAS ✕')+'</div></div>';
   if(warnings.length) h+='<div class="warn"><b>'+(partial.length?'Partial report. ':'Scan limits. ')+'</b>'+warnings.map(esc).join(' ')+'</div>';
-  if(!c.trades&&!c.transactions) h+='<div class="warn"><b>No public activity found.</b> This wallet has no fills or ledger activity on Hyperliquid'+(at.status==='no-account'?' and no ATLAS account':' or ATLAS')+'. If you trade on GTE, check you copied the embedded wallet address from your GTE profile — a different login can mean a different wallet.</div>';
+  if(!c.trades&&!c.transactions) h+='<div class="warn"><b>No public activity found.</b> This wallet has no fills or ledger activity on Hyperliquid'+(at.status==='no-account'?' and no ATLAS account':' or ATLAS')+'. If you trade on GTE with X, Google or email login, this is expected: the embedded profile wallet is only a deposit wallet and usually shows 0, because GTE does not publish the trading account behind it.</div>';
 
   h+='<div class="scorecard"><div class="dialbox">'
     +'<div class="dial"><svg width="190" height="190" viewBox="0 0 190 190">'
@@ -1032,13 +1022,13 @@ $('addr').addEventListener('keydown',e=>{ if(e.key==='Enter') runScan($('addr').
 
 /* login-method guide: instructions only, no OAuth/login on this site */
 (function(){
-  var embedded=function(name,loginStep){return {title:name+' login — copy your GTE wallet address',steps:[
+  var embedded=function(name,loginStep){return {title:name+' login — please read this first',steps:[
     'Open <b>app.gte.xyz</b> using the button below.',
     loginStep,
     'Inside GTE, tap your <b>profile picture, avatar or account menu</b>.',
-    'Find your <b>wallet address</b> — it starts with <b>0x</b>. If it looks shortened, tap the address or the <b>copy icon</b> to copy the full address.',
-    'Come back here, paste it in the box below and tap <b>Scan wallet</b>.'
-  ],note:'Use the same login you traded with — a different X, Google or email account can have a different GTE wallet.'};};
+    'Your profile wallet address is a <b>deposit wallet</b> — it forwards your funds, and your trades happen from a separate GTE account that is not published. Pasting it below will usually show <b>0</b>, even with real GTE trades.',
+    'If you also traded directly on Hyperliquid or ATLAS with your own wallet, paste <b>that</b> wallet below instead. Until GTE publishes a per-user API, no third-party site can show social-login GTE trades — anyone claiming otherwise is guessing.'
+  ],note:'A 0 result for an embedded wallet does not mean you never traded — it means GTE does not publish the trading account behind it.'};};
   var guides={
     x:embedded('X (Twitter)','Log in to GTE with the <b>same X (Twitter) account</b> you normally use.'),
     google:embedded('Google','Log in to GTE with the <b>same Google account</b> you normally use.'),

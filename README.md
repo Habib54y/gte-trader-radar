@@ -1,5 +1,9 @@
 # GTE Trader Radar — Unofficial
 
+**Live: https://habib54y.github.io/gte-trader-radar/**
+
+![GTE Trader Radar](og-thumbnail.jpg)
+
 A single-file, read-only wallet checker showing a wallet's **real public trading
 activity on Hyperliquid and LayerZero ATLAS** — the venues
 [GTE](https://app.gte.xyz) routes orders to.
@@ -20,8 +24,11 @@ Twitter / Google (Privy) login cannot be used by a third-party site.
 
 So this site, honestly and by design:
 
-- Checks **by wallet address** — copy your GTE / Privy embedded wallet address
-  from your GTE profile, or use any wallet.
+- Checks **by wallet address**. Paste a wallet that traded **directly** on
+  Hyperliquid or ATLAS. ⚠️ A GTE X / Google / email (Privy) embedded wallet is
+  only a **deposit wallet** — funds are forwarded to a separate trading account
+  GTE does not publish, so pasting it will usually show **0** even if you traded
+  on GTE. That was verified with a real GTE account on 19 Dec 2026.
 - Shows that wallet's **real activity on the venues GTE routes to**
   (Hyperliquid + ATLAS).
 - **Includes trades made through other apps** on those venues. GTE-only
@@ -44,7 +51,7 @@ real active ATLAS wallet.
 
 A TAP TO ENTER splash (full-body Novelp99 character, "Built by @Novelp99"
 directly under the button) plays the builder's own song
-(`we-own-the-night.mp3`, plain `<audio>`, started synchronously in the tap
+(`ride-the-edge.mp3` — "Ride The Edge", plain `<audio>`, started synchronously in the tap
 handler) with a mute toggle. No lyrics on screen, no click sounds, no fallback
 track. The hero character dances frame by frame when tapped (8 full-body limb
 poses, `dance-1.webp` … `dance-8.webp`, adapted from Base Orbit 3D) with a
@@ -108,7 +115,8 @@ scanned window.
 Static, no build step. Deploy these files together (e.g. GitHub Pages):
 
 - `index.html` — the whole site (inline CSS + JS, no external dependencies)
-- `we-own-the-night.mp3` — the builder's song for the tap-to-enter splash
+- `ride-the-edge.mp3` — the builder's own "Ride The Edge" song
+- `og-thumbnail.jpg` — 1600×900 share-preview image
 - `novelp99-character.png` — full-body Novelp99 character (splash + hero)
 - `dance-1.webp`, `dance-2.webp`, `dance-3.webp`, `dance-4.webp`,
   `dance-5.webp`, `dance-6.webp`, `dance-7.webp`, `dance-8.webp` — the 8
@@ -116,6 +124,10 @@ Static, no build step. Deploy these files together (e.g. GitHub Pages):
 - `README.md` — this file
 
 All assets must sit next to `index.html`; everything is referenced by relative
-path. That is the complete deploy list: **12 files**.
+path. 
 
 Text branding only — no copied GTE, Hyperliquid or LayerZero logos.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The builder's song and character art are not covered by the MIT license.

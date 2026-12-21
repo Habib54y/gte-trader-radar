@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://habib54y.github.io/gte-trader-radar/sitemap.xml
